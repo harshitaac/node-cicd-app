@@ -1,0 +1,24 @@
+name: CI/CD Deploy
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v0.1.6
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_KEY }}
+          script: |
+            cd node-hello-app
+            git pull
+            pkill node
+            PORT=3000 node app.js &
+            PORT=3001 node app.js &
+            PORT=3002 node app.js &
